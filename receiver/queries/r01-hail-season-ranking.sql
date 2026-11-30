@@ -4,7 +4,6 @@
 -- Excludes: Non-hail events, states outside the six target states,
 --           and events outside 2015-2025.
 -- Test: sql/tests/tr01-hail-season-ranking.sql
-
 WITH seasonal AS (
     SELECT
         state_fips,
