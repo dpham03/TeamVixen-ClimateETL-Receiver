@@ -30,7 +30,7 @@ changed AS (
 )
 
 SELECT *
-FROM changed c
+FROM changed AS c
 WHERE c.change_per_year IS DISTINCT FROM (
     c.episodes_per_year - (
         SELECT p.episodes_per_year
