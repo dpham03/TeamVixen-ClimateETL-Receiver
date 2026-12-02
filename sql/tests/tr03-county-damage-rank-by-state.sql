@@ -1,4 +1,4 @@
-WITH r01 AS (
+WITH r03 AS (
   SELECT county_fips, state_rank
   FROM (
     SELECT d.county_fips,
@@ -35,6 +35,6 @@ counted AS (
   GROUP BY a.county_fips
 )
 SELECT *
-FROM r01
+FROM r03
 FULL JOIN (SELECT * FROM counted WHERE counted_rank <= 3) AS c USING (county_fips)
-WHERE r01.state_rank IS DISTINCT FROM c.counted_rank;
+WHERE r03.state_rank IS DISTINCT FROM c.counted_rank;

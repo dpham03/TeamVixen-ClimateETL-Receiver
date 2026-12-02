@@ -2,7 +2,7 @@
 -- Client use: Each state's underwriters review pricing first in their state's top three counties.
 -- Row unit:   One county in the top three of its state, 2015-2025.
 -- Excludes:   Other states, events outside 2015-2025, unmatched counties, and counties with no population or no damage.
--- Test:       sql/tests/tr01-county-damage-rank-by-state.sql
+-- Test:       sql/tests/tr03-county-damage-rank-by-state.sql
 
 WITH county_damage AS (
   SELECT e.state_fips, d.county_fips, d.county_name,
