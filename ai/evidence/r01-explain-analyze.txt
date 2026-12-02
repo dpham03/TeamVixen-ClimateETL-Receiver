@@ -1,0 +1,34 @@
+Incremental Sort  (cost=16046.97..16199.50 rows=2373 width=74) (actual time=152.170..154.054 rows=24 loops=1)
+  Sort Key: ranked.state_fips, ranked.state_rank
+  Presorted Key: ranked.state_fips
+  Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+  ->  Subquery Scan on ranked  (cost=16046.38..16123.50 rows=2373 width=74) (actual time=151.976..154.014 rows=24 loops=1)
+        ->  WindowAgg  (cost=16046.38..16093.84 rows=2373 width=74) (actual time=151.973..154.004 rows=24 loops=1)
+              Run Condition: (rank() OVER (?) <= 3)
+              ->  Sort  (cost=16046.38..16052.31 rows=2373 width=66) (actual time=151.961..153.890 rows=855 loops=1)
+                    Sort Key: county_damage.state_fips, county_damage.damage_per_person DESC
+                    Sort Method: quicksort  Memory: 87kB
+                    ->  Subquery Scan on county_damage  (cost=15770.94..15913.34 rows=2373 width=66) (actual time=150.072..152.634 rows=855 loops=1)
+                          ->  Finalize HashAggregate  (cost=15770.94..15889.61 rows=2373 width=70) (actual time=150.071..152.530 rows=855 loops=1)
+                                Group Key: e.state_fips, d.county_fips
+                                Filter: (sum(e.damage_property_usd) > '0'::numeric)
+                                Batches: 1  Memory Usage: 721kB
+                                Rows Removed by Filter: 35
+                                ->  Gather  (cost=14115.54..15628.54 rows=14240 width=70) (actual time=147.726..150.208 rows=1778 loops=1)
+                                      Workers Planned: 2
+                                      Workers Launched: 1
+                                      ->  Partial HashAggregate  (cost=13115.54..13204.54 rows=7120 width=70) (actual time=138.559..139.024 rows=889 loops=2)
+                                            Group Key: e.state_fips, d.county_fips
+                                            Batches: 1  Memory Usage: 721kB
+                                            Worker 0:  Batches: 1  Memory Usage: 721kB
+                                            ->  Hash Join  (cost=32.25..12771.74 rows=45840 width=41) (actual time=29.934..113.185 rows=55672 loops=2)
+                                                  Hash Cond: (e.county_fips = d.county_fips)
+                                                  ->  Parallel Seq Scan on storm_events e  (cost=0.00..12566.80 rows=65567 width=12) (actual time=29.350..84.016 rows=79554 loops=2)
+                                                        Filter: ((begin_ts >= '2015-01-01'::date) AND (begin_ts < '2026-01-01'::date) AND (state_fips = ANY ('{48,22,01,13,12,45,37,51}'::bpchar[])))
+                                                        Rows Removed by Filter: 130964
+                                                  ->  Hash  (cost=21.12..21.12 rows=890 width=35) (actual time=0.506..0.507 rows=890 loops=2)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 68kB
+                                                        ->  Seq Scan on county_demographics d  (cost=0.00..21.12 rows=890 width=35) (actual time=0.017..0.194 rows=890 loops=2)
+                                                              Filter: (population > 0)
+Planning Time: 1.231 ms
+Execution Time: 154.441 ms

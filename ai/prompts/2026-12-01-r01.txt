@@ -1,0 +1,5 @@
+Tool: Claude (Anthropic), 2026-12-01
+
+Asked for one receiver query on Team Prancer's system that uses a window function and answers
+one of their client questions, with the receiver header, plus a zero-row test in sql/tests/.
+Then asked to simplify both (no comments beyond the header, short, HW2 style).

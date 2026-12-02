@@ -1,0 +1,2 @@
+county_fips | state_rank | counted_rank
+(0 rows)
