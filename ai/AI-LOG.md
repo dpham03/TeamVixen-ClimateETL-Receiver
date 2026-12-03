@@ -24,6 +24,9 @@
 | 2026-11-16 | building | Develop and refine the hurricane ETL script for historical hurricane data | ChatGPT | [prompt](prompts/2026-11-16-hurricane-etl.txt) | Used the existing ETL structure as a starting point and adapted the ingestion process to handle hurricane-specific data and relationships between storms and their tracking observations | Review against the raw HURDAT2 data and existing hurricane table validation tests |
 | 2026-11-20 | building | Review and refine SQL analytical queries and corresponding validation tests for syntax, logic, and potential shortcomings | ChatGPT (GPT-6) | prompt | Kept the existing structure of all eight analytical queries and corresponding zero-row tests after reviewing their syntax; identified potential weaknesses in test coverage, including hail month validation, zero-population checks, and hurricane proximity calculations; recommended improvements to strengthen validation without changing the intended analyses | 1: Reviewed SQL syntax and zero-row test structure across sql/queries/q01–q08*.sql and sql/tests/t01–t08*.sql; identified limitations requiring further verification. No database execution or implementation of recommended changes was performed during this review. |
 | 2026-12-01 | receiving | r03: top three counties per state by storm damage per resident, and its test tr03 | Claude | [prompt](prompts/2026-12-01-r03.txt) | Kept the RANK() OVER (PARTITION BY state_fips) design; asked for both files to be simplified (shorter, no comments beyond the header); wrote all explanation text myself | 1: Query runs and the test returns 0 rows ([output](evidence/tr03-test-output.txt)); 7: the test recomputes each county's rank by counting, with no window function, and matches r03; read the [EXPLAIN ANALYZE plan](evidence/r03-explain-analyze.txt) (154 ms) |
+| 2026-12-02 | receiving | R04 and corresponding test TR04 | ChatGPT | [prompt](prompts/2026-12-02-r04.txt) | Kept the window function approach, simplified the query, and removed unnecessary reporting columns. | 1: Query runs and test returns zero rows; 7: Independently calculated annual benchmarks using GROUP BY and JOIN ([TR04](../sql/tests/tr04-fatality-damage-persistence.sql)). |
+
+
 
 ## AI extensions
 
@@ -31,10 +34,15 @@
 > have done, verified with check 7 or deeper. One paragraph each: what it is, what it
 > does for the client, and how you checked it, with links.
 
-### Building: [name]
+### Building: Prancer
 
-### Receiving: [name]
+### Receiving: Annual persistence of low property damage relative to fatalities
+
+We used ChatGPT to extend the builders' Q05 analysis by comparing storm types against annual damage-per-fatality benchmarks rather
+than cumulative totals alone. This helps the client identify hazards whose human impacts may not be adequately reflected by property losses. [R04](../receiver/queries/r04-fatality-damage-persistence.sql) uses window functions to calculate annual benchmarks, while [TR04](../sql/tests/tr04-fatality-damage-persistence.sql) independently verifies the calculation using GROUP BY and JOIN.
 
 ## Receivers' check of a builder entry
 
-> Which builder row you checked, what you did to verify it yourselves, and what you found.
+We independently verified the builders' November 15 Gemini-assisted NOAA Storm Events transformation. We created sample NOAA records with manually determined expected values and passed them through the existing transform_storms() function. All three checks passed: monetary damage conversion, removal of invalid coordinates, and county FIPS construction.
+
+Evidence: [Verification script](evidence/check_storm_transform.py) and [test output](evidence/storm-transform-output.txt).

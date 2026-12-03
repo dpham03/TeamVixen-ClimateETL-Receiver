@@ -1,0 +1,10 @@
+Develop a receiver SQL query extending the builders' Q05 analysis
+to identify storm types that consistently have low reported
+property damage relative to fatalities across years.
+
+Use an annual benchmark and retain storm types with at least
+three comparable years. Keep the SQL simple while retaining
+the window function.
+
+Write a corresponding zero-row validation test that independently
+calculates the annual benchmark using GROUP BY and JOIN.
